@@ -24,3 +24,6 @@ prj.code-workspace
 /examples/*/out-tsc
 /examples/*/.angular
 /examples/*/package-lock.json
+
+# Its expected type errors are marked at the end of their line: Prettier would move the marks
+/.github/scripts/min-angular/type-errors.ts
