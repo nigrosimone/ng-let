@@ -77,8 +77,17 @@ GitHub release.
 
 The workspace builds with the latest Angular, but the package declares an older minimum in the
 `@angular/core` peer dependency of `projects/ng-let/package.json`. `npm run check:min-angular`
-(after `npm run build ng-let`) installs exactly that minimum in a temporary folder, links the built
-bundle with its Angular linker, bundles it against its `@angular/core` and loads it. It runs in CI
-and in the release workflow, before publishing, so a directive that uses a newer API (a signal
-`input()`, `linkedSignal()`, …) stops the release instead of breaking consumers on older Angular.
-To drop an old Angular, raise that peer dependency in a new major.
+(after `npm run build ng-let`) packs `dist/ng-let` and installs it, with exactly that minimum, in a
+temporary folder. Then it checks:
+
+- **runtime**: the Angular linker of that version links the bundle, esbuild bundles it against its
+  `@angular/core`, and Node loads it;
+- **types**: `ngc` of that version, under `strictTemplates` and without `skipLibCheck`, compiles
+  [`min-angular/app.ts`](scripts/min-angular/app.ts) cleanly, and reports on
+  [`min-angular/type-errors.ts`](scripts/min-angular/type-errors.ts) exactly the errors marked
+  there, which proves that the template type checking still sees the directives' context types.
+
+It runs in CI and in the release workflow, before publishing, so a directive that uses a newer API
+(a signal `input()`, `linkedSignal()`, a type that only newer Angular exports, …) stops the release
+instead of breaking consumers on older Angular. A new directive goes into both fixtures. To drop an
+old Angular, raise that peer dependency in a new major.
