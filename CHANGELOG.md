@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.1.1](https://github.com/nigrosimone/ng-let/compare/v22.1.0...v22.1.1) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- keep ngSignal compatible with Angular 16+ ([a370016](https://github.com/nigrosimone/ng-let/commit/a37001643344f0a64826732cdaab9f0249bf24db))
+
+**Full Changelog**: https://github.com/nigrosimone/ng-let/compare/v22.1.0...v22.1.1
+
 ## [22.1.0](https://github.com/nigrosimone/ng-let/compare/v22.0.0...v22.1.0) (2026-12-08)
 
 ### 🚀 Features
