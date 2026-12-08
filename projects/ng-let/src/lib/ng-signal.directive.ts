@@ -1,7 +1,7 @@
 import {
   Directive,
-  input,
-  linkedSignal,
+  Input,
+  signal,
   TemplateRef,
   ViewContainerRef,
   WritableSignal,
@@ -37,18 +37,27 @@ export interface NgSignalContext<T> {
  *
  * @publicApi
  */
-@Directive({ selector: '[ngSignal]' })
+// Built only on `@Input` and `signal()` (both in Angular 16), not on `input()` (17.1) or
+// `linkedSignal()` (19): this file ships in the same bundle as `*ngLet`, so anything newer
+// would break every consumer on an older Angular, even those that never use `*ngSignal`.
+@Directive({ selector: '[ngSignal]', standalone: true })
 export class NgSignalDirective<T> {
-  /** The initial value of the signal. When it changes, the signal is reset to it. */
-  readonly ngSignal = input.required<T>();
-
-  private readonly state = linkedSignal(() => this.ngSignal());
+  private readonly state: WritableSignal<T> = signal(undefined as T);
 
   constructor() {
     inject(ViewContainerRef).createEmbeddedView(inject(TemplateRef<NgSignalContext<T>>), {
       ngSignal: this.state,
       $implicit: this.state,
     });
+  }
+
+  /**
+   * The initial value of the signal. When it changes, the signal is reset to it
+   * (Angular calls the setter only when the bound value changes, like `linkedSignal`).
+   */
+  @Input({ required: true })
+  set ngSignal(value: T) {
+    this.state.set(value);
   }
 
   /**
