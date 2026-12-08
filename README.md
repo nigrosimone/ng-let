@@ -16,6 +16,7 @@ See the [stackblitz demo](https://stackblitz.com/github/nigrosimone/ng-let/tree/
 ✅ NgModel support<br>
 ✅ Type casting<br>
 ✅ Renders falsy values<br>
+✅ Local writable signal with `*ngSignal`, something `@let` can not do<br>
 
 Unlike `*ngIf`, `*ngLet` never hides its content: `0`, `''`, `false`, `null`, `undefined` and `NaN`
 are all bound and rendered, so a template guarded by `*ngLet` shows up exactly once whatever the
@@ -209,6 +210,93 @@ export class AppComponent {
   }
 }
 ```
+
+## NgSignal: local writable state
+
+Angular `@let` is read only: you can not write `(click)="open = !open"` in the template.
+`*ngSignal` creates a `WritableSignal` that lives in the template block:
+
+- every block has its own signal, so every row of a `@for` has its own state
+- it is created with the block and destroyed with it, nothing to clean up
+- it starts from the bound value and it is reset when that value changes (like `linkedSignal`)
+- it is a real signal, so it works with `@if`, `computed` and `OnPush`
+
+Use it for small UI state that does not belong to the component: open/closed, selected tab,
+a draft value. Without it you need a child component or a `Map<id, state>` in the parent.
+
+### Example: expand a row of a list
+
+```ts
+import { Component } from '@angular/core';
+import { NgSignalDirective } from 'ng-let';
+
+@Component({
+  selector: 'app-root',
+  template: `
+  @for (order of orders; track order.id) {
+    <div *ngSignal="false as expanded"> <!-- one signal for every row -->
+      <button (click)="expanded.set(!expanded())">{{ order.customer }}</button>
+      @if (expanded()) {
+        <p>Total: {{ order.total }}</p>
+      }
+    </div>
+  }
+  `,
+  imports: [NgSignalDirective]
+})
+export class AppComponent {
+  orders = [
+    { id: 1, customer: 'Rossi', total: 120 },
+    { id: 2, customer: 'Bianchi', total: 80 },
+  ];
+}
+```
+
+### Example: show password
+
+```html
+<ng-container *ngSignal="false as visible">
+  <input [type]="visible() ? 'text' : 'password'" />
+  <button (click)="visible.set(!visible())">{{ visible() ? 'Hide' : 'Show' }}</button>
+</ng-container>
+```
+
+### Example: tabs
+
+```html
+<ng-container *ngSignal="'info'; let tab">
+  <button (click)="tab.set('info')">Info</button>
+  <button (click)="tab.set('history')">History</button>
+  @switch (tab()) {
+    @case ('info') { <app-customer-info /> }
+    @case ('history') { <app-order-history /> }
+  }
+</ng-container>
+```
+
+### Example: edit a quantity before save
+
+The local value is reset when the server sends a new quantity:
+
+```html
+@for (item of cart(); track item.id) {
+  <div *ngSignal="item.qty as qty">
+    {{ item.name }}
+    <button (click)="qty.set(qty() - 1)" [disabled]="qty() <= 1">-</button>
+    {{ qty() }}
+    <button (click)="qty.set(qty() + 1)">+</button>
+    <button (click)="save(item.id, qty())" [disabled]="qty() === item.qty">Save</button>
+  </div>
+}
+```
+
+### `@let` or `*ngSignal`?
+
+| | `@let` | `*ngLet` | `*ngSignal` |
+|---|---|---|---|
+| Read a value once in the template | yes | yes | |
+| Change the value from the template | no | no | yes |
+| State for every row of `@for` | no | no | yes |
 
 ## Support
 

@@ -44,3 +44,35 @@
 {{ timerSig() }}
 <h1>No val</h1>
 <ng-container *ngLet> aaaa </ng-container>
+<h1>ngSignal: expand a row</h1>
+@for (order of orders; track order.id) {
+  <div *ngSignal="false as expanded">
+    <button (click)="expanded.set(!expanded())">{{ order.customer }}</button>
+    @if (expanded()) {
+      <span>Total: {{ order.total }}</span>
+    }
+  </div>
+}
+<h1>ngSignal: edit a quantity before save</h1>
+@for (item of cart(); track item.id) {
+  <div *ngSignal="item.qty as qty">
+    {{ item.name }}
+    <button (click)="qty.set(qty() - 1)" [disabled]="qty() <= 1">-</button>
+    {{ qty() }}
+    <button (click)="qty.set(qty() + 1)">+</button>
+    <button (click)="save(item.id, qty())" [disabled]="qty() === item.qty">Save</button>
+  </div>
+}
+<h1>ngSignal: tabs</h1>
+<ng-container *ngSignal="'info'; let tab">
+  <button (click)="tab.set('info')">Info</button>
+  <button (click)="tab.set('history')">History</button>
+  @switch (tab()) {
+    @case ('info') {
+      <p>Customer info</p>
+    }
+    @case ('history') {
+      <p>Order history</p>
+    }
+  }
+</ng-container>

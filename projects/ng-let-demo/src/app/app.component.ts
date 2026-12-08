@@ -2,13 +2,13 @@ import { JsonPipe, AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, model, Signal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { interval, map, Observable, startWith } from 'rxjs';
-import { NgLetDirective } from 'ng-let';
+import { NgLetDirective, NgSignalDirective } from 'ng-let';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
-  imports: [NgLetDirective, FormsModule, AsyncPipe, JsonPipe],
+  imports: [NgLetDirective, NgSignalDirective, FormsModule, AsyncPipe, JsonPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent {
@@ -23,4 +23,16 @@ export class AppComponent {
     y: this.timerSig(),
     z: this.model(),
   }));
+  orders = [
+    { id: 1, customer: 'Rossi', total: 120 },
+    { id: 2, customer: 'Bianchi', total: 80 },
+  ];
+  cart = signal([
+    { id: 1, name: 'Pen', qty: 2 },
+    { id: 2, name: 'Notebook', qty: 1 },
+  ]);
+
+  save(id: number, qty: number): void {
+    this.cart.update((items) => items.map((item) => (item.id === id ? { ...item, qty } : item)));
+  }
 }
