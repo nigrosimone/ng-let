@@ -33,7 +33,8 @@
     "format:check": "prettier --check .",
     "release:bump": "node .github/scripts/release.mjs bump",
     "release:notes": "node .github/scripts/release.mjs notes",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:min-angular": "node .github/scripts/check-min-angular.mjs"
   },
   "dependencies": {
     "@angular/common": "^22.0.0",

@@ -51,3 +51,23 @@ jobs:
           path: coverage/
           if-no-files-found: warn
           retention-days: 7
+
+  # the build above uses the latest Angular only: this one checks that the bundle still works
+  # with the oldest Angular in the library's peer dependency (a newer API would break it for
+  # every consumer, even those that do not use the directive that needs it)
+  min-angular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - name: Build library
+        run: npm run build ng-let
+      - name: Check the minimum supported Angular
+        run: npm run check:min-angular
