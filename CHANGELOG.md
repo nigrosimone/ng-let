@@ -1,5 +1,22 @@
 # Changelog
 
+## [22.1.0](https://github.com/nigrosimone/ng-let/compare/v22.0.0...v22.1.0) (2026-12-08)
+
+### 🚀 Features
+
+- add ngSignal directive for local writable state in templates ([2b58aaf](https://github.com/nigrosimone/ng-let/commit/2b58aaf8dd2b65a8ead78315e2174501ad363479))
+
+### 🧹 Chores
+
+- take lint-staged 17 ([37212bd](https://github.com/nigrosimone/ng-let/commit/37212bd0ee80f2a8f61f68dd0b714b031bfcff85))
+- format and lint on commit and push, with husky ([587dc1a](https://github.com/nigrosimone/ng-let/commit/587dc1a572388c8886d768fcda67e6f72d3e4caf))
+
+### 📌 Other changes
+
+- Remove dead comments ([d3e8963](https://github.com/nigrosimone/ng-let/commit/d3e896373f3d28fa6104e1648195fb63b5c94653))
+
+**Full Changelog**: https://github.com/nigrosimone/ng-let/compare/v22.0.0...v22.1.0
+
 ## 22.0.0 (2026-07-26)
 
 ### 🚀 Features
