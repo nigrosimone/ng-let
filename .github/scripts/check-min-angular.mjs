@@ -68,16 +68,26 @@ const failed = (message) => {
 const work = mkdtempSync(join(process.env.RUNNER_TEMP ?? tmpdir(), 'ng-let-min-angular-'));
 const run = (command, args) => {
   const result = spawnSync(command, args, { cwd: work, encoding: 'utf8' });
-  return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}`.trim() };
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}${result.error?.message ?? ''}`;
+  return { ok: result.status === 0, output: output.trim() };
 };
-const bin = (name) => join(work, 'node_modules/.bin', name);
+// every tool runs as a JS file under this Node: on Windows `npm` and `.bin/*` are `.cmd` files,
+// which spawnSync can not run without a shell
+const node = process.execPath;
+const npmCli = process.env.npm_execpath ?? join(node, '..', 'node_modules/npm/bin/npm-cli.js');
+const npm = (args) => run(node, [npmCli, ...args]);
+const bin = (pkg, name) => {
+  const dir = join(work, 'node_modules', pkg);
+  const { bin } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  return join(dir, typeof bin === 'string' ? bin : bin[name]);
+};
 
 try {
   console.log(`Installing Angular ${minimum}, the minimum declared by the library (${range})`);
   writeFileSync(join(work, 'package.json'), '{ "private": true, "type": "module" }\n');
-  const packed = run('npm', ['pack', DIST, '--pack-destination', work, '--silent']);
+  const packed = npm(['pack', DIST, '--pack-destination', work, '--silent']);
   if (!packed.ok) throw new Error(`npm pack failed:\n${packed.output}`);
-  const installed = run('npm', [
+  const installed = npm([
     'install',
     '--no-audit',
     '--no-fund',
@@ -132,11 +142,12 @@ writeFileSync(target, code);
       `import * as lib from './linked-${bundle}';\nconsole.log(Object.keys(lib).sort().join(', '));\n`,
     );
     const steps = [
-      ['the Angular linker', 'node', ['link.mjs', join(fesm, bundle), `linked-${bundle}`]],
+      ['the Angular linker', node, ['link.mjs', join(fesm, bundle), `linked-${bundle}`]],
       [
         'esbuild',
-        bin('esbuild'),
+        node,
         [
+          bin('esbuild', 'esbuild'),
           entry,
           '--bundle',
           '--platform=node',
@@ -145,7 +156,7 @@ writeFileSync(target, code);
           `--outfile=${output}`,
         ],
       ],
-      ['Node', 'node', [output]],
+      ['Node', node, [output]],
     ];
     let loaded;
     for (const [name, command, args] of steps) {
@@ -195,7 +206,7 @@ function checkTypes() {
         files: [`src/${file}`],
       }),
     );
-    return run(bin('ngc'), ['-p', config]);
+    return run(node, [bin('@angular/compiler-cli', 'ngc'), '-p', config]);
   };
 
   const app = compile('app.ts');
