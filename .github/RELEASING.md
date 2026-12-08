@@ -72,3 +72,13 @@ npm run release:notes -- --version 23.0.1
 `publish.bat` still performs the same steps from a local machine (npm login, patch bump, build,
 publish) for the cases where the workflow cannot be used. It does not generate any changelog or
 GitHub release.
+
+## Minimum supported Angular
+
+The workspace builds with the latest Angular, but the package declares an older minimum in the
+`@angular/core` peer dependency of `projects/ng-let/package.json`. `npm run check:min-angular`
+(after `npm run build ng-let`) installs exactly that minimum in a temporary folder, links the built
+bundle with its Angular linker, bundles it against its `@angular/core` and loads it. It runs in CI
+and in the release workflow, before publishing, so a directive that uses a newer API (a signal
+`input()`, `linkedSignal()`, …) stops the release instead of breaking consumers on older Angular.
+To drop an old Angular, raise that peer dependency in a new major.
