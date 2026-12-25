@@ -39,6 +39,16 @@ expression stays nullable inside the template:
 <ng-container *ngLet="(timer$ | async) ?? 0 as time">{{ time.toFixed(2) }}</ng-container>
 ```
 
+## When to use it
+
+Use it when:
+
+- your Angular is older than 18.1, where `@let` does not exist
+- the template has to change the value, for example an open/closed row or the selected tab: `*ngSignal` does it, `@let` is read only
+- you already have `*ngLet` in your templates: it works in the same way on every Angular from 16
+
+Do not use it when you only read a value and you are on Angular 18.1 or newer: the native `@let` is enough.
+
 ## Get Started
 
 Install `ng-let`

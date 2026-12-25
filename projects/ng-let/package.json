@@ -1,7 +1,7 @@
 {
   "name": "ng-let",
   "version": "22.1.1",
-  "description": "Angular structural directive for sharing data as local variable into html component template.",
+  "description": "Angular *ngLet and *ngSignal directives: local variables and writable signals in the template, for what @let can not do and for Angular before 18.1.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nigrosimone/ng-let.git"
@@ -14,7 +14,11 @@
     "let",
     "template",
     "local-variable",
-    "typescript"
+    "typescript",
+    "@let",
+    "signal",
+    "ngsignal",
+    "template-variable"
   ],
   "author": "Simone Nigro <nigro.simone@gmail.com>",
   "license": "MIT",
