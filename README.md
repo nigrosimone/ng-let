@@ -1,4 +1,10 @@
-# NgLet [![Build Status](https://github.com/nigrosimone/ng-let/actions/workflows/node.js.yml/badge.svg?branch=main)](https://github.com/nigrosimone/ng-let/actions/workflows/node.js.yml) [![NPM version](https://img.shields.io/npm/v/ng-let.svg)](https://www.npmjs.com/package/ng-let)
+# NgLet
+
+[![npm version](https://img.shields.io/npm/v/ng-let)](https://www.npmjs.com/package/ng-let)
+[![npm downloads](https://img.shields.io/npm/dm/ng-let)](https://www.npmjs.com/package/ng-let)
+[![Tests](https://github.com/nigrosimone/ng-let/actions/workflows/node.js.yml/badge.svg?branch=main)](https://github.com/nigrosimone/ng-let/actions/workflows/node.js.yml)
+[![Angular](https://img.shields.io/npm/dependency-version/ng-let/peer/@angular/core?label=Angular)](https://angular.dev)
+[![License](https://img.shields.io/npm/l/ng-let)](./LICENSE)
 
 Angular structural directive for sharing data as local variable into html component template.
 
